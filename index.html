@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="แผนลดน้ำหนัก">
+<title>แผนลดน้ำหนัก 3 เดือน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1a9e6e;
+  --green-light: #e6f7f1;
+  --green-mid: #a8dfc9;
+  --blue: #2563b0;
+  --blue-light: #e8f0fb;
+  --purple: #6d4fc2;
+  --purple-light: #ede9fb;
+  --amber: #c07a10;
+  --amber-light: #fef3dc;
+  --red: #c0392b;
+  --red-light: #fdecea;
+  --gray: #6b7280;
+  --gray-light: #f3f4f6;
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --text-2: #4b5563;
+  --text-3: #9ca3af;
+  --border: #e5e7eb;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); font-size: 16px; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #1a9e6e 0%, #0f6e56 100%);
+  padding: 20px 20px 16px;
+  padding-top: calc(20px + env(safe-area-inset-top));
+  color: white;
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.header-title { font-size: 20px; font-weight: 700; }
+.header-sub { font-size: 13px; opacity: 0.85; }
+.stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.stat-box { background: rgba(255,255,255,0.15); border-radius: 12px; padding: 10px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 700; }
+.stat-lbl { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+/* PROGRESS */
+.progress-section { padding: 16px 20px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+.progress-track { background: var(--border); border-radius: 99px; height: 10px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #1a9e6e, #5dcaa5); transition: width 0.5s; }
+.progress-pct { font-weight: 600; color: var(--green); }
+
+/* TABS */
+.tabs { display: flex; gap: 0; padding: 0 20px; border-bottom: 1.5px solid var(--border); background: var(--card); }
+.tab { flex: 1; padding: 12px 4px; text-align: center; font-size: 14px; font-weight: 500; color: var(--text-3); border-bottom: 2.5px solid transparent; cursor: pointer; transition: all 0.2s; }
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+/* CONTENT */
+.content { padding: 16px 20px; overflow-y: auto; }
+
+/* WEEK CARDS */
+.week-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.week-card-header {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.week-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.m1 .week-num { background: var(--blue-light); color: var(--blue); }
+.m2 .week-num { background: var(--green-light); color: var(--green); }
+.m3 .week-num { background: var(--purple-light); color: var(--purple); }
+.week-info { flex: 1; min-width: 0; }
+.week-title { font-size: 14px; font-weight: 600; }
+.week-goal-short { font-size: 12px; color: var(--text-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.week-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.month-tag { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 99px; }
+.m1 .month-tag { background: var(--blue-light); color: var(--blue); }
+.m2 .month-tag { background: var(--green-light); color: var(--green); }
+.m3 .month-tag { background: var(--purple-light); color: var(--purple); }
+.chevron { font-size: 12px; color: var(--text-3); transition: transform 0.25s; }
+.chevron.open { transform: rotate(180deg); }
+
+.week-body { display: none; padding: 0 16px 14px; }
+.week-body.open { display: block; }
+.goal-banner {
+  background: var(--green-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #0f6e56;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.check-circle {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.check-circle.done { background: var(--green); border-color: var(--green); }
+.check-circle.done::after {
+  content: '';
+  width: 5px; height: 9px;
+  border: 2.5px solid white;
+  border-top: none; border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+  display: block;
+}
+.check-text { font-size: 14px; color: var(--text-2); line-height: 1.5; flex: 1; }
+.check-text.done { text-decoration: line-through; color: var(--text-3); }
+.weight-target-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.weight-icon { font-size: 20px; }
+.target-label { font-size: 12px; color: var(--text-3); }
+.target-val { font-size: 20px; font-weight: 700; color: var(--green); }
+.target-unit { font-size: 13px; color: var(--text-3); }
+.mini-progress { flex: 1; background: var(--border); border-radius: 99px; height: 6px; overflow: hidden; }
+.mini-fill { height: 100%; border-radius: 99px; background: var(--green); }
+
+/* MENU TAB */
+.month-selector { display: flex; gap: 8px; margin-bottom: 16px; }
+.month-btn {
+  flex: 1; padding: 10px 4px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); background: var(--card);
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  cursor: pointer; transition: all 0.2s; text-align: center;
+  font-family: 'Sarabun', sans-serif;
+}
+.month-btn.active.m1 { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+.month-btn.active.m2 { background: var(--green-light); border-color: var(--green); color: var(--green); }
+.month-btn.active.m3 { background: var(--purple-light); border-color: var(--purple); color: var(--purple); }
+
+.day-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.day-header { padding: 13px 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.day-circle {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--gray-light); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--text-2);
+  flex-shrink: 0;
+}
+.day-name-text { font-size: 15px; font-weight: 600; flex: 1; }
+.day-tag { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: var(--amber-light); color: var(--amber); font-weight: 500; }
+.day-body { display: none; padding: 0 16px 14px; }
+.day-body.open { display: block; }
+.meals-grid { display: flex; flex-direction: column; gap: 8px; }
+.meal-row { display: flex; gap: 10px; align-items: flex-start; }
+.meal-type-badge {
+  font-size: 11px; font-weight: 600; padding: 4px 8px;
+  border-radius: 6px; white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+}
+.badge-morning { background: var(--amber-light); color: var(--amber); }
+.badge-lunch { background: var(--blue-light); color: var(--blue); }
+.badge-dinner { background: var(--purple-light); color: var(--purple); }
+.badge-snack { background: var(--green-light); color: var(--green); }
+.meal-desc { font-size: 14px; color: var(--text-2); line-height: 1.5; flex: 1; }
+.tip-strip {
+  background: var(--green-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #0f6e56;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+/* TIPS TAB */
+.tip-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.tip-card-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+}
+.tip-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.tip-card-title { font-size: 15px; font-weight: 600; }
+.tip-card-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.tip-card-body { padding: 0 16px 14px; }
+.tip-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.tip-list li { display: flex; gap: 8px; font-size: 14px; color: var(--text-2); line-height: 1.5; }
+.tip-bullet { color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 100;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 10px 4px 8px;
+  cursor: pointer; transition: all 0.2s;
+}
+.nav-icon { font-size: 22px; margin-bottom: 3px; }
+.nav-label { font-size: 11px; color: var(--text-3); font-weight: 500; }
+.nav-item.active .nav-label { color: var(--green); }
+
+/* MAIN WRAP */
+.main { padding-bottom: 70px; }
+
+/* PAGE SECTIONS */
+.page { display: none; }
+.page.active { display: block; }
+
+.section-header { font-size: 16px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+.sub-note { font-size: 13px; color: var(--text-3); margin-bottom: 16px; line-height: 1.5; }
+
+/* WEIGHT LOG */
+.log-card {
+  background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+  padding: 16px; margin-bottom: 14px;
+}
+.log-input-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+.log-input-group { flex: 1; }
+.log-label { font-size: 12px; color: var(--text-3); margin-bottom: 6px; }
+.log-input {
+  width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); font-size: 16px;
+  font-family: 'Sarabun', sans-serif; color: var(--text);
+  background: var(--bg);
+  -webkit-appearance: none;
+}
+.log-input:focus { outline: none; border-color: var(--green); }
+.log-btn {
+  padding: 10px 18px; background: var(--green); color: white;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  font-family: 'Sarabun', sans-serif; white-space: nowrap;
+}
+.log-history { display: flex; flex-direction: column; gap: 8px; }
+.log-entry {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+.log-date { font-size: 13px; color: var(--text-2); }
+.log-weight { font-size: 16px; font-weight: 700; color: var(--green); }
+.log-diff { font-size: 12px; margin-left: 4px; }
+.log-diff.down { color: var(--green); }
+.log-diff.up { color: var(--red); }
+.empty-log { text-align: center; padding: 24px; color: var(--text-3); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">แผนลดน้ำหนัก 3 เดือน</div>
+      <div class="header-sub">เป้าหมาย: 68 → 60 กก. ภายใน 12 สัปดาห์</div>
+    </div>
+    <div style="font-size:28px;">🌿</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="current-weight-display">68.0</div>
+      <div class="stat-lbl">น้ำหนักปัจจุบัน</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">60</div>
+      <div class="stat-lbl">เป้าหมาย</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="remain-display">8.0</div>
+      <div class="stat-lbl">กก.ที่เหลือ</div>
+    </div>
+  </div>
+</div>
+
+<div class="progress-section" style="background:white; border-bottom: 1px solid var(--border); padding: 14px 20px;">
+  <div class="progress-label">
+    <span>ความคืบหน้า</span>
+    <span class="progress-pct" id="progress-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('tracker')">ติดตาม</div>
+  <div class="tab" onclick="showTab('menu')">เมนู</div>
+  <div class="tab" onclick="showTab('log')">บันทึก</div>
+  <div class="tab" onclick="showTab('tips')">เคล็ดลับ</div>
+</div>
+
+<div class="main">
+
+<!-- TRACKER PAGE -->
+<div id="page-tracker" class="page active content">
+  <div class="section-header">แผน 12 สัปดาห์</div>
+  <div id="weeks-container"></div>
+</div>
+
+<!-- MENU PAGE -->
+<div id="page-menu" class="page content">
+  <div class="section-header">เมนูอาหารประจำสัปดาห์</div>
+  <div class="month-selector">
+    <button class="month-btn active m1" onclick="selectMonth(1,this)">เดือน 1</button>
+    <button class="month-btn m2" onclick="selectMonth(2,this)">เดือน 2</button>
+    <button class="month-btn m3" onclick="selectMonth(3,this)">เดือน 3</button>
+  </div>
+  <div id="menu-container"></div>
+</div>
+
+<!-- LOG PAGE -->
+<div id="page-log" class="page content">
+  <div class="section-header">บันทึกน้ำหนัก</div>
+  <div class="log-card">
+    <div class="log-input-row">
+      <div class="log-input-group">
+        <div class="log-label">วันที่</div>
+        <input type="date" class="log-input" id="log-date">
+      </div>
+      <div class="log-input-group">
+        <div class="log-label">น้ำหนัก (กก.)</div>
+        <input type="number" class="log-input" id="log-kg" placeholder="68.0" step="0.1" min="40" max="200">
+      </div>
+      <button class="log-btn" onclick="addLog()">บันทึก</button>
+    </div>
+    <div id="log-list"></div>
+  </div>
+</div>
+
+<!-- TIPS PAGE -->
+<div id="page-tips" class="page content">
+  <div class="section-header">เคล็ดลับสำคัญ</div>
+  <div class="sub-note">เนื่องจากมีภาวะก่อนเบาหวาน เคล็ดลับเหล่านี้ช่วยทั้งลดน้ำหนักและควบคุมน้ำตาลไปพร้อมกันค่ะ</div>
+
+  <div class="tip-card">
+    <div class="tip-card-header">
+      <div class="tip-icon" style="background:#fef3dc;">🍽️</div>
+      <div><div class="tip-card-title">ลำดับการกิน — สำคัญมากสำหรับเบาหวาน</div><div class="tip-card-sub">ลดน้ำตาลหลังอาหารได้ 30-40%</div></div>
+    </div>
+    <div class="tip-card-body">
+      <ul class="tip-list">
+        <li><span class="tip-bullet">1.</span><span>กินผักก่อนเสมอ — ช่วยสร้าง fiber barrier ชะลอน้ำตาล</span></li>
+        <li><span class="tip-bullet">2.</span><span>ตามด้วยโปรตีน (ไข่ ปลา ไก่ เต้าหู้)</span></li>
+        <li><span class="tip-bullet">3.</span><span>กินข้าวเป็นอย่างสุดท้าย และกินน้อยลงครึ่งหนึ่ง</span></li>
+        <li><span class="tip-bullet">4.</span><span>เคี้ยวช้าๆ อย่างน้อย 20 ครั้งต่อคำ</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-card-header">
+      <div class="tip-icon" style="background:#e6f7f1;">🚶</div>
+      <div><div class="tip-card-title">เดินหลังอาหาร — วิธีที่ดีที่สุด</div><div class="tip-card-sub">เริ่มแค่ 10 นาทีก็มีผล</div></div>
+    </div>
+    <div class="tip-card-body">
+      <ul class="tip-list">
+        <li><span class="tip-bullet">→</span><span>เดิน 10-15 นาทีหลังอาหารทุกมื้อที่ทำได้</span></li>
+        <li><span class="tip-bullet">→</span><span>ลดน้ำตาลหลังอาหารได้มากกว่าเดินเวลาอื่น</span></li>
+        <li><span class="tip-bullet">→</span><span>ไม่ต้องเปลี่ยนชุด แค่เดินรอบบ้าน/ออฟฟิศก็ได้</span></li>
+        <li><span class="tip-bullet">→</span><span>เดือน 3 เพิ่มเป็น 30 นาที/วัน</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-card-header">
+      <div class="tip-icon" style="background:#e8f0fb;">🕐</div>
+      <div><div class="tip-card-title">Time-Restricted Eating</div><div class="tip-card-sub">กินในกรอบ 10 ชั่วโมง</div></div>
+    </div>
+    <div class="tip-card-body">
+      <ul class="tip-list">
+        <li><span class="tip-bullet">→</span><span>กินมื้อแรกไม่เกิน 8.00 น.</span></li>
+        <li><span class="tip-bullet">→</span><span>มื้อสุดท้ายก่อน 18.00 น. (ไม่กินหลัง 4 ทุ่ม)</span></li>
+        <li><span class="tip-bullet">→</span><span>ช่วงที่เหลือดื่มน้ำเปล่า ชาไม่หวาน กาแฟดำ</span></li>
+        <li><span class="tip-bullet">→</span><span>ร่างกายจะเผาผลาญไขมันในช่วง fasting</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-card-header">
+      <div class="tip-icon" style="background:#ede9fb;">🛒</div>
+      <div><div class="tip-card-title">แก้ปัญหากินจุบจิบ</div><div class="tip-card-sub">เตรียมของว่างสุขภาพไว้ใกล้มือ</div></div>
+    </div>
+    <div class="tip-card-body">
+      <ul class="tip-list">
+        <li><span class="tip-bullet">✓</span><span><b>ถั่วอบ</b> 1 กำมือ — โปรตีน ไขมันดี อิ่มนาน</span></li>
+        <li><span class="tip-bullet">✓</span><span><b>ไข่ต้ม</b> 1-2 ฟอง — เตรียมต้มไว้ล่วงหน้า</span></li>
+        <li><span class="tip-bullet">✓</span><span><b>ฝรั่ง/แตงโม</b> — ผลไม้ GI ต่ำ</span></li>
+        <li><span class="tip-bullet">✓</span><span><b>ชาเขียว/กาแฟดำ</b> ไม่หวาน — กดความหิวได้</span></li>
+        <li><span class="tip-bullet">✗</span><span>หลีกเลี่ยง: ชานมไข่มุก น้ำหวาน ขนมขบเคี้ยว</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-card-header">
+      <div class="tip-icon" style="background:#fdecea;">⚠️</div>
+      <div><div class="tip-card-title">สำหรับผู้มีภาวะก่อนเบาหวาน</div><div class="tip-card-sub">ต้องทำก่อนเลย</div></div>
+    </div>
+    <div class="tip-card-body">
+      <ul class="tip-list">
+        <li><span class="tip-bullet">!</span><span>ไปตรวจเลือดน้ำตาล (FBS) ก่อนเริ่มแผนค่ะ</span></li>
+        <li><span class="tip-bullet">!</span><span>หลีกเลี่ยงน้ำตาล ข้าวขาว แป้งขัดสี ผลไม้ GI สูง</span></li>
+        <li><span class="tip-bullet">!</span><span>ผลไม้แนะนำ: ฝรั่ง แอปเปิล แตงโม สตรอเบอร์รี่</span></li>
+        <li><span class="tip-bullet">!</span><span>ผลไม้ที่ควรระวัง: ทุเรียน ลำไย องุ่น มะม่วงสุก</span></li>
+        <li><span class="tip-bullet">!</span><span>ปรึกษาแพทย์/นักโภชนาการเพื่อปรับแผนเฉพาะตัว</span></li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const weeksData = [
+  { week:1, month:1, mc:'m1', wt:67.3, goal:'ลดน้ำหวาน + ข้าวครึ่งจาน + เดิน 10 นาทีหลังอาหาร', tasks:['ไม่ดื่มน้ำหวาน/ชาไข่มุก ทุกวัน','ลดข้าวเหลือครึ่งจาน','เดิน 10 นาทีหลังอาหาร อย่างน้อย 1 มื้อ/วัน','กินผัก → โปรตีน → ข้าว ทุกมื้อ','วัดน้ำหนักเช้าวันจันทร์','ไปตรวจเลือดน้ำตาล'] },
+  { week:2, month:1, mc:'m1', wt:66.5, goal:'รักษาพฤติกรรม + ไม่กินหลัง 4 ทุ่ม', tasks:['ไม่ดื่มน้ำหวาน ต่อเนื่อง','ไม่กินอาหารหลัง 22.00 น.','เดิน 10 นาทีหลังอาหาร 5 วัน/สัปดาห์','เตรียมของว่างสุขภาพไว้ใกล้มือ','บันทึกน้ำหนัก'] },
+  { week:3, month:1, mc:'m1', wt:65.8, goal:'เพิ่มผักทุกมื้อ + เปลี่ยนเป็นข้าวกล้อง', tasks:['มีผักทุกมื้อ (ไม่น้อยกว่า 1 ทัพพี)','เปลี่ยนข้าวขาว → ข้าวกล้อง','เดิน 10-15 นาที 5 วัน/สัปดาห์','หลีกเลี่ยงอาหารทอด/มัน','บันทึกน้ำหนัก'] },
+  { week:4, month:1, mc:'m1', wt:65.0, goal:'ปิดเดือนแรก — ทบทวนและปรับแผน', tasks:['ทำทุกข้อจากสัปดาห์ก่อนให้ครบ','ชั่งน้ำหนักเทียบเป้า 65 กก.','ให้รางวัลตัวเองที่ไม่ใช่อาหาร','วางแผนเดือน 2'] },
+  { week:5, month:2, mc:'m2', wt:64.2, goal:'เพิ่มการเดินเป็น 2 มื้อ/วัน + เพิ่มโปรตีน', tasks:['เดิน 15-20 นาทีหลังอาหาร 2 มื้อ/วัน','กินโปรตีนทุกมื้อ (ไข่/ปลา/ไก่/เต้าหู้)','ลด refined carb ลงอีก 20%','ดื่มน้ำเปล่า 8 แก้ว/วัน','บันทึกน้ำหนัก'] },
+  { week:6, month:2, mc:'m2', wt:63.5, goal:'กินในกรอบ 10 ชั่วโมง (8.00-18.00)', tasks:['กินอาหารภายใน 10 ชั่วโมง','ไม่กินหลัง 18.00 น.','เดินต่อเนื่อง 2 มื้อ/วัน','หลีกเลี่ยงของหวาน/ขนมทุกชนิด','บันทึกน้ำหนัก'] },
+  { week:7, month:2, mc:'m2', wt:62.8, goal:'เพิ่มกิจกรรม — บันได + เดินไกลขึ้น', tasks:['เดินขึ้นบันไดแทนลิฟต์ทุกครั้ง','จอดรถไกลขึ้น 200 เมตร','เดินหลังอาหารทุกมื้อ','รักษา time-restricted eating ต่อเนื่อง','บันทึกน้ำหนัก'] },
+  { week:8, month:2, mc:'m2', wt:62.0, goal:'ปิดเดือน 2 — เหลืออีก 2 กิโล!', tasks:['ทบทวน 4 สัปดาห์ที่ผ่านมา','ชั่งน้ำหนักเทียบเป้า 62 กก.','เพิ่มยืดเส้น/โยคะเบาๆ 10 นาทีก่อนนอน','วางแผนช่วงสุดท้าย เดือน 3'] },
+  { week:9, month:3, mc:'m3', wt:61.3, goal:'เดิน 30 นาที/วัน + มื้อเย็นไม่มีข้าว', tasks:['เดิน 30 นาทีต่อเนื่อง/วัน','มื้อเย็น: ผัก + โปรตีน ไม่ต้องมีข้าว','ไม่กินหลัง 18.00 น. ทุกวัน','ดื่มน้ำเปล่า 8-10 แก้ว/วัน','บันทึกน้ำหนัก'] },
+  { week:10, month:3, mc:'m3', wt:60.7, goal:'รักษาสม่ำเสมอ + ป้องกัน plateau', tasks:['สลับเมนูใหม่เพื่อป้องกันเบื่ออาหาร','เพิ่มความเข้มข้นการเดิน (เร็วขึ้น)','ยืดเส้นก่อนนอนทุกคืน','ไม่รีบชั่งถ้า plateau — อดทนสัก 1 สัปดาห์','บันทึกน้ำหนัก'] },
+  { week:11, month:3, mc:'m3', wt:60.3, goal:'ใกล้เป้าแล้ว! กระชับวินัยเต็มที่', tasks:['ควบคุมอาหารเข้มงวด 80%','เดิน 30-40 นาที/วัน','ไม่จุบจิบระหว่างงาน','นอนหลับพอ 6-8 ชั่วโมง','บันทึกน้ำหนัก'] },
+  { week:12, month:3, mc:'m3', wt:60.0, goal:'ถึงเป้าแล้ว! รักษาน้ำหนักระยะยาว', tasks:['ชั่งน้ำหนักสุดท้าย — เป้าหมาย 60 กก.!','ไปพบแพทย์/ตรวจเลือดน้ำตาลอีกครั้ง','วางแผน maintenance diet','รางวัลตัวเองแบบ non-food 🎉'] },
+];
+
+const menuData = {
+  1:[
+    {day:'จันทร์',tag:'เริ่มต้น',m:{'เช้า':'ไข่ต้ม 2 ฟอง + ผักต้ม + ข้าวกล้องครึ่งทัพพี','กลางวัน':'ข้าวหน้าไก่ (ข้าวน้อย) + แตงกวา','เย็น':'ต้มจืดเต้าหู้ผัก + ปลานึ่ง + ข้าว 3 ช้อน'},snack:'ถั่วอบ 1 กำมือ'},
+    {day:'อังคาร',tag:'',m:{'เช้า':'โจ๊กไก่ใส่ผัก (ไม่หวาน)','กลางวัน':'ก๋วยเตี๋ยวน้ำใส เพิ่มผัก ไม่ใส่น้ำตาล','เย็น':'ผัดผัก + ไข่เจียว + ข้าวกล้องนิดหน่อย'},snack:'ไข่ต้ม 1 ฟอง + น้ำเปล่า'},
+    {day:'พุธ',tag:'',m:{'เช้า':'นมจืดไขมันต่ำ + กล้วย 1 ลูก + ไข่ต้ม','กลางวัน':'ข้าวมันไก่ (ข้าวน้อย ไม่เอาน้ำมัน) + แตงกวา','เย็น':'ซุปผักใส่ไก่ ไม่มีข้าว'},snack:'ฝรั่ง 1 ลูก'},
+    {day:'พฤหัส',tag:'',m:{'เช้า':'ไข่ดาว 2 ฟอง + ผักสด + ขนมปังโฮลวีต 1 แผ่น','กลางวัน':'ส้มตำไม่ใส่น้ำตาล + ไก่ย่าง + ข้าวเหนียวนิดหน่อย','เย็น':'ปลาทูนึ่ง + ผักต้ม + ข้าวกล้อง 3 ช้อน'},snack:'กาแฟดำ/ชาเขียวไม่หวาน'},
+    {day:'ศุกร์',tag:'',m:{'เช้า':'สมูทตี้ผัก (ผักโขม + แอปเปิล + น้ำเปล่า)','กลางวัน':'ข้าวกล้อง + ผัดกะเพราไก่ไข่ดาว (น้ำมันน้อย)','เย็น':'สลัดไก่ย่าง + ไข่ต้ม + น้ำสลัดมะนาว'},snack:'ถั่วอบ + แตงโม'},
+    {day:'เสาร์',tag:'',m:{'เช้า':'ไข่คน + ผักสด + ขนมปังโฮลวีต','กลางวัน':'หมูย่าง + ผักสด + ข้าวนิดหน่อย','เย็น':'ต้มยำกุ้งน้ำใส + ผัก + ข้าว 2-3 ช้อน'},snack:'ไข่ต้ม / ถั่ว'},
+    {day:'อาทิตย์',tag:'Meal prep',m:{'เช้า':'ไข่ต้ม + โจ๊กข้าวกล้องใส่ผัก','กลางวัน':'ปลาอบ + สลัดผัก + มันฝรั่งต้ม (เล็กน้อย)','เย็น':'ซุปไก่ใส่ผัก ไม่มีข้าว + เต้าหู้นึ่ง'},snack:'กล้วย 1 ลูก + ชาเขียว'},
+  ],
+  2:[
+    {day:'จันทร์',tag:'เดือน 2',m:{'เช้า':'ไข่ต้ม 2 ฟอง + สลัดผัก + ข้าวกล้อง 2 ช้อน','กลางวัน':'ก๋วยเตี๋ยวน้ำใสไก่ เพิ่มผักมากขึ้น','เย็น':'ปลาทูนึ่ง + ผักต้ม (ไม่มีข้าว)'},snack:'ถั่วอบ + น้ำเปล่า'},
+    {day:'อังคาร',tag:'',m:{'เช้า':'โจ๊กข้าวกล้องใส่ไก่ผัก','กลางวัน':'ข้าวกล้อง + ต้มจืดผัก + ไก่นึ่ง','เย็น':'สลัดผักใส่ไข่ต้ม + น้ำสลัดมะนาว'},snack:'ฝรั่ง + ไข่ต้ม'},
+    {day:'พุธ',tag:'',m:{'เช้า':'ไข่เจียวผัก + ขนมปังโฮลวีต 1 แผ่น','กลางวัน':'ข้าวมันไก่ ข้าวน้อยมาก + ผักเพิ่ม','เย็น':'ซุปผักรวม + เต้าหู้ + ไม่มีข้าว'},snack:'นมจืดไขมันต่ำ 1 แก้ว'},
+    {day:'พฤหัส',tag:'',m:{'เช้า':'สมูทตี้โปรตีน (นมถั่ว + กล้วย)','กลางวัน':'ส้มตำ + ไก่ย่าง + ข้าวเหนียว 2 คำ','เย็น':'ต้มยำกุ้งน้ำใส + ผักมาก'},snack:'ถั่วอบ'},
+    {day:'ศุกร์',tag:'',m:{'เช้า':'ไข่ต้ม + สลัดผักสด','กลางวัน':'ข้าวกล้อง + ผัดผักรวม + หมูอบ','เย็น':'ปลาอบ + สลัดผัก ไม่มีข้าว'},snack:'แตงโม + ชาเขียว'},
+    {day:'เสาร์',tag:'',m:{'เช้า':'ไข่คน 2 ฟอง + ผักสด + กาแฟดำ','กลางวัน':'หมูย่าง + ผักสด + ข้าวกล้องนิดหน่อย','เย็น':'ซุปไก่ผัก + เต้าหู้'},snack:'ไข่ต้ม + น้ำเปล่า'},
+    {day:'อาทิตย์',tag:'Meal prep',m:{'เช้า':'โจ๊กข้าวกล้องใส่ไก่ผัก','กลางวัน':'ปลานึ่ง + ผักต้ม + ข้าวกล้อง 3 ช้อน','เย็น':'ซุปผักรวมใส่ไก่ ไม่มีข้าว'},snack:'กล้วย 1 ลูก'},
+  ],
+  3:[
+    {day:'จันทร์',tag:'เดือน 3',m:{'เช้า':'ไข่ต้ม 2 ฟอง + ผักสด + ชาเขียวไม่หวาน','กลางวัน':'ข้าวกล้อง + ต้มจืด + ปลานึ่ง','เย็น':'ผักต้ม + ไก่นึ่ง (ไม่มีข้าว)'},snack:'ถั่วอบ 1 กำมือ'},
+    {day:'อังคาร',tag:'',m:{'เช้า':'สมูทตี้ผัก + ไข่ต้ม','กลางวัน':'ก๋วยเตี๋ยวน้ำใสเพิ่มผัก ไม่ใส่น้ำตาล','เย็น':'สลัดไก่ย่าง + ไข่ต้ม'},snack:'ฝรั่ง + น้ำเปล่า'},
+    {day:'พุธ',tag:'',m:{'เช้า':'โจ๊กข้าวกล้องใส่ผัก','กลางวัน':'ข้าวมันไก่ข้าวน้อย + ผักเพิ่ม','เย็น':'ซุปผักรวม + เต้าหู้นึ่ง'},snack:'ไข่ต้ม 1 ฟอง'},
+    {day:'พฤหัส',tag:'',m:{'เช้า':'ไข่เจียวผัก + ข้าวกล้อง 2 ช้อน','กลางวัน':'ส้มตำ + ไก่ย่าง ไม่มีข้าว','เย็น':'ปลาทูนึ่ง + ผักต้ม'},snack:'ถั่วอบ'},
+    {day:'ศุกร์',tag:'ใกล้เป้าแล้ว!',m:{'เช้า':'ไข่ต้ม + สลัดผักสด','กลางวัน':'ข้าวกล้อง + ผัดผักรวม + หมูย่าง','เย็น':'ซุปไก่ผัก ไม่มีข้าว'},snack:'แตงโม + ชาเขียว'},
+    {day:'เสาร์',tag:'',m:{'เช้า':'ไข่คน 2 ฟอง + ผักสด','กลางวัน':'ปลาอบ + สลัดผัก','เย็น':'ต้มยำกุ้งน้ำใส + ผักมาก'},snack:'ไข่ต้ม + น้ำเปล่า'},
+    {day:'อาทิตย์',tag:'Meal prep',m:{'เช้า':'โจ๊กข้าวกล้องใส่ไก่ผัก','กลางวัน':'ข้าวกล้อง + ต้มจืด + ไก่นึ่ง','เย็น':'สลัดผักใหญ่ + ไข่ต้ม 2 ฟอง'},snack:'กล้วย 1 ลูก'},
+  ]
+};
+
+const mealTypeClass = {'เช้า':'badge-morning','กลางวัน':'badge-lunch','เย็น':'badge-dinner'};
+let checkState = JSON.parse(localStorage.getItem('checks') || '{}');
+let weightLog = JSON.parse(localStorage.getItem('wlog') || '[]');
+
+function saveChecks() { localStorage.setItem('checks', JSON.stringify(checkState)); }
+function saveLog() { localStorage.setItem('wlog', JSON.stringify(weightLog)); }
+
+function updateProgress() {
+  const latest = weightLog.length ? weightLog[weightLog.length-1].kg : 68;
+  const pct = Math.min(100, Math.max(0, Math.round((68 - latest) / 8 * 100)));
+  const remain = Math.max(0, latest - 60).toFixed(1);
+  document.getElementById('current-weight-display').textContent = latest.toFixed(1);
+  document.getElementById('remain-display').textContent = remain;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const tabs = ['tracker','menu','log','tips'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+}
+
+function toggleCheck(id) {
+  checkState[id] = !checkState[id];
+  saveChecks();
+  const dot = document.getElementById('dot-' + id);
+  const txt = document.getElementById('txt-' + id);
+  dot.classList.toggle('done', checkState[id]);
+  txt.classList.toggle('done', checkState[id]);
+}
+
+function toggleWeek(id) {
+  const body = document.getElementById('wb-' + id);
+  const chev = document.getElementById('wc-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+
+function toggleDay(id) {
+  const body = document.getElementById('db-' + id);
+  const chev = document.getElementById('dc-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+
+function renderWeeks() {
+  let html = '';
+  weeksData.forEach((w, wi) => {
+    const id = 'w' + wi;
+    const pct = Math.round((68 - w.wt) / 8 * 100);
+    html += `<div class="week-card ${w.mc}">
+      <div class="week-card-header" onclick="toggleWeek('${id}')">
+        <div class="week-num">${w.week}</div>
+        <div class="week-info">
+          <div class="week-title">สัปดาห์ที่ ${w.week}</div>
+          <div class="week-goal-short">${w.goal}</div>
+        </div>
+        <div class="week-meta">
+          <span class="month-tag">เดือน ${w.month}</span>
+          <span class="chevron" id="wc-${id}">▼</span>
+        </div>
+      </div>
+      <div class="week-body" id="wb-${id}">
+        <div class="goal-banner">🎯 ${w.goal}</div>
+        <ul class="checklist">`;
+    w.tasks.forEach((t, ti) => {
+      const cid = `${wi}_${ti}`;
+      const done = !!checkState[cid];
+      html += `<li class="check-item" onclick="toggleCheck('${cid}')">
+        <div class="check-circle ${done ? 'done' : ''}" id="dot-${cid}"></div>
+        <span class="check-text ${done ? 'done' : ''}" id="txt-${cid}">${t}</span>
+      </li>`;
+    });
+    html += `</ul>
+        <div class="weight-target-row">
+          <span class="weight-icon">⚖️</span>
+          <div style="flex:1">
+            <div class="target-label">เป้าสัปดาห์นี้</div>
+            <div class="mini-progress" style="margin-top:4px"><div class="mini-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div>
+            <span class="target-val">${w.wt}</span>
+            <span class="target-unit"> กก.</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('weeks-container').innerHTML = html;
+}
+
+function selectMonth(m, btn) {
+  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(m);
+}
+
+function renderMenu(month) {
+  const days = menuData[month];
+  let html = '';
+  days.forEach((d, di) => {
+    const id = `m${month}d${di}`;
+    html += `<div class="day-card">
+      <div class="day-header" onclick="toggleDay('${id}')">
+        <div class="day-circle">${d.day.substring(0,2)}</div>
+        <span class="day-name-text">${d.day}</span>
+        ${d.tag ? `<span class="day-tag">${d.tag}</span>` : ''}
+        <span class="chevron" id="dc-${id}">▼</span>
+      </div>
+      <div class="day-body" id="db-${id}">
+        <div class="meals-grid">`;
+    ['เช้า','กลางวัน','เย็น'].forEach(mt => {
+      html += `<div class="meal-row">
+        <span class="meal-type-badge ${mealTypeClass[mt]}">${mt}</span>
+        <span class="meal-desc">${d.m[mt]}</span>
+      </div>`;
+    });
+    html += `</div>
+        <div class="meal-row" style="margin-top:8px">
+          <span class="meal-type-badge badge-snack">ของว่าง</span>
+          <span class="meal-desc">${d.snack}</span>
+        </div>
+        <div class="tip-strip">กินตามลำดับ: ผัก → โปรตีน → ข้าว ทุกมื้อ</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('menu-container').innerHTML = html;
+}
+
+function addLog() {
+  const dateEl = document.getElementById('log-date');
+  const kgEl = document.getElementById('log-kg');
+  const date = dateEl.value;
+  const kg = parseFloat(kgEl.value);
+  if (!date || isNaN(kg) || kg < 30 || kg > 200) {
+    alert('กรุณากรอกข้อมูลให้ถูกต้องค่ะ'); return;
+  }
+  const existing = weightLog.findIndex(l => l.date === date);
+  if (existing >= 0) weightLog[existing].kg = kg;
+  else weightLog.push({ date, kg });
+  weightLog.sort((a,b) => a.date.localeCompare(b.date));
+  saveLog();
+  kgEl.value = '';
+  renderLog();
+  updateProgress();
+}
+
+function renderLog() {
+  const list = document.getElementById('log-list');
+  if (!weightLog.length) {
+    list.innerHTML = '<div class="empty-log">ยังไม่มีข้อมูล<br>เริ่มบันทึกน้ำหนักได้เลยค่ะ 😊</div>';
+    return;
+  }
+  const logs = [...weightLog].reverse();
+  let html = '<div class="log-history">';
+  logs.forEach((l, i) => {
+    const prev = logs[i+1];
+    let diffHtml = '';
+    if (prev) {
+      const diff = l.kg - prev.kg;
+      const sign = diff > 0 ? '+' : '';
+      const cls = diff <= 0 ? 'down' : 'up';
+      diffHtml = `<span class="log-diff ${cls}">${sign}${diff.toFixed(1)}</span>`;
+    }
+    const d = new Date(l.date);
+    const dayName = ['อา','จ','อ','พ','พฤ','ศ','ส'][d.getDay()];
+    const dateStr = `${dayName} ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()+543}`;
+    html += `<div class="log-entry">
+      <span class="log-date">${dateStr}</span>
+      <div style="display:flex;align-items:baseline;gap:2px">
+        <span class="log-weight">${l.kg.toFixed(1)}</span>
+        <span style="font-size:12px;color:var(--text-3)"> กก.</span>
+        ${diffHtml}
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  list.innerHTML = html;
+}
+
+// Init
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('log-date').value = today;
+renderWeeks();
+renderMenu(1);
+renderLog();
+updateProgress();
+</script>
+</body>
+</html>
